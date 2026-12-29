@@ -36,6 +36,8 @@ public class CheckController(IJWTBuilder JWTBuilder, UserAccessor accessor, AppD
 
     _dbContext.UserTokens.Remove(userToken);
 
+    _dbContext.SaveChanges();
+
     return Ok(TokenPair.FromJWTServiceResult(_JWTBuilder.GenerateToken(_dbContext, user.Id, true)));
   }
 }

@@ -6,6 +6,7 @@ public class UserAccessor(AppDbContext db)
 {
   private readonly AppDbContext _db = db;
 
+  // TODO: Remove this and switch to a scoped service instead
   public User? GetCurrentUser(HttpContext context)
   {
     string? userId = context.User

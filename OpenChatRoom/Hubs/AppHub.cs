@@ -62,23 +62,26 @@ public class AppHub(UserAccessor userAccessor, AppDbContext dbContext) : Hub
     await base.OnDisconnectedAsync(exception);
   }
 
+  private async Task UpdateChannelMembership(string channelId, AppHubRecords.ChangeType changeType)
+  {
+    if (changeType == AppHubRecords.ChangeType.JOINED)
+      await Groups.AddToGroupAsync(Context.ConnectionId, $"channel:{channelId}");
+    else
+      await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"channel:{channelId}");
+  }
 
   public async Task ChangeChannelMemberStatus(AppHubRecords.MemberStatusChange memberStatusChange)
   {
     User? user = GetCurrentUserOrAbort();
     if (user == null) return;
 
+    bool isMember = await _dbContext.Channels.AnyAsync(c => c.Id == memberStatusChange.Id && c.Members.Any(m => m.Id == user.Id));
+    if (!isMember && memberStatusChange.ChangeType == AppHubRecords.ChangeType.JOINED) throw new HubException(AppHubRecords.Errors.NotChannelMember);
+
     await Clients.Group($"channel:{memberStatusChange.Id}").SendAsync(AppHubRecords.ClientMethods.ChannelMemberChanged,
         new AppHubRecords.MemberStatusChange(user.Id, memberStatusChange.ChangeType));
-    if (memberStatusChange.ChangeType == AppHubRecords.ChangeType.JOINED)
-    {
-      bool isMember = await _dbContext.Channels.AnyAsync(c => c.Id == memberStatusChange.Id && c.Members.Any(m => m.Id == user.Id));
-      if (!isMember) throw new HubException(AppHubRecords.Errors.NotChannelMember);
 
-      await Groups.AddToGroupAsync(Context.ConnectionId, $"channel:{memberStatusChange.Id}");
-    }
-    else
-      await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"channel:{memberStatusChange.Id}");
+    await UpdateChannelMembership(memberStatusChange.Id, memberStatusChange.ChangeType);
   }
 
   public async Task ChangeServerMemberStatus(AppHubRecords.MemberStatusChange memberStatusChange)
@@ -86,13 +89,11 @@ public class AppHub(UserAccessor userAccessor, AppDbContext dbContext) : Hub
     User? user = GetCurrentUserOrAbort();
     if (user == null) return;
 
-    if (memberStatusChange.ChangeType == AppHubRecords.ChangeType.JOINED)
-    {
-      bool isMember = await _dbContext.Servers.AnyAsync(s => s.Id == memberStatusChange.Id && s.Members.Any(m => m.Id == user.Id));
-      if (!isMember) throw new HubException(AppHubRecords.Errors.NotServerMember);
+    bool isMember = await _dbContext.Servers.AnyAsync(s => s.Id == memberStatusChange.Id && s.Members.Any(m => m.Id == user.Id));
+    if (!isMember && memberStatusChange.ChangeType == AppHubRecords.ChangeType.JOINED) throw new HubException(AppHubRecords.Errors.NotServerMember);
 
+    if (memberStatusChange.ChangeType == AppHubRecords.ChangeType.JOINED)
       await Groups.AddToGroupAsync(Context.ConnectionId, $"channel:{memberStatusChange.Id}");
-    }
     else
       await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"channel:{memberStatusChange.Id}");
 
@@ -101,7 +102,7 @@ public class AppHub(UserAccessor userAccessor, AppDbContext dbContext) : Hub
 
     foreach (Channel channel in channels)
     {
-      await ChangeServerMemberStatus(new AppHubRecords.MemberStatusChange(channel.Id, memberStatusChange.ChangeType));
+      await UpdateChannelMembership(memberStatusChange.Id, memberStatusChange.ChangeType);
     }
   }
 }
