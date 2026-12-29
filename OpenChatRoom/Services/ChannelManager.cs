@@ -1,8 +1,8 @@
 public static class ChannelManager
 {
-  public static List<User> FindChannelMembers(Channel channel)
+  public static List<User.UserInfo> FindChannelMembers(Channel channel)
   {
-    return channel.Members;
+    return [.. channel.Members.Select(u => u.GetInfo())];
   }
 
   public static List<Message> GetChannelMessages(AppDbContext _context, Channel channel, int limit, int page)

@@ -16,6 +16,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection"),
         ServerVersion.AutoDetect(builder.Configuration.GetConnectionString("DefaultConnection"))
     )
+// TODO: Add Lazy Loading
 );
 
 builder.Services.AddCors(options =>
