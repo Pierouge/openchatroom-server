@@ -13,7 +13,6 @@ public class UserAccessor(AppDbContext db)
     return CurrentUser;
   }
 
-  // The same method as GetCurrentUser but for Friends
   public User? GetCurrentUser(HttpContext context)
   {
     string? userId = context.User

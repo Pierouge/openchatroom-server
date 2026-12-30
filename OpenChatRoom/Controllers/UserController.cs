@@ -7,7 +7,7 @@ using SecureRemotePassword;
 
 [ApiController]
 [Route("user")]
-public partial class UserController(AppDbContext context, IConfiguration configuration, IJWTBuilder JWTBuilder, ISrpInfoStorage loginStorage, UserAccessor accessor)
+public partial class UserController(AppDbContext context, IConfiguration configuration, IJWTBuilder JWTBuilder, ISrpInfoStorage loginStorage, UserAccessor accessor, ILogger<UserController> logger)
     : ControllerBase
 {
   private readonly AppDbContext _dbContext = context;
@@ -17,6 +17,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
   private readonly IJWTBuilder _JWTBuilder = JWTBuilder;
   private readonly ISrpInfoStorage _loginStorage = loginStorage;
   private readonly UserAccessor _accessor = accessor;
+  private readonly ILogger<UserController> _logger = logger;
 
   [HttpPost("create")]
   [AllowAnonymous]
@@ -52,7 +53,10 @@ public partial class UserController(AppDbContext context, IConfiguration configu
         {
           return Conflict("This user already exists");
         }
-        return BadRequest($"SQL Error {mySqlEx.Number}: {mySqlEx.Message}");
+        _logger.LogError(mySqlEx,
+                    "MySQL error {ErrorCode} during SRP phase 2 for user {UserId}",
+                    mySqlEx.Number, user.Id);
+        return BadRequest("Unexpected error");
       }
       return StatusCode(StatusCodes.Status500InternalServerError);
     }
@@ -111,6 +115,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
     SrpServer server = new();
     SrpSession serverSession;
     try
+
     {
       serverSession = server.DeriveSession(
           loginData.ServerSecretEphemeral,
@@ -213,7 +218,10 @@ public partial class UserController(AppDbContext context, IConfiguration configu
         {
           return Conflict("This username is already taken");
         }
-        return BadRequest($"SQL Error {mySqlEx.Number}: {mySqlEx.Message}");
+        _logger.LogError(mySqlEx,
+                    "MySQL error {ErrorCode} during SRP phase 2 for user {UserId}",
+                    mySqlEx.Number, sessionUser.Id);
+        return BadRequest("Unexpected error");
       }
       return StatusCode(StatusCodes.Status500InternalServerError);
     }
