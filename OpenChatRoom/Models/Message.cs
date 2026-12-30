@@ -18,7 +18,7 @@ public class Message
 
   [Required]
   [Column("time")]
-  public DateTime Time { get; set; } = DateTime.Now;
+  public DateTime Time { get; set; } = DateTime.UtcNow;
 
   [Required]
   [Column("isModified")]

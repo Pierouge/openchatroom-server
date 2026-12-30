@@ -23,7 +23,7 @@ public class Channel
 
   [Required]
   [Column("lastMessage")]
-  public DateTime LastMessage { get; set; } = DateTime.Now;
+  public DateTime LastMessage { get; set; } = DateTime.UtcNow;
 
   [JsonIgnore]
   public List<Message> Messages { get; } = [];

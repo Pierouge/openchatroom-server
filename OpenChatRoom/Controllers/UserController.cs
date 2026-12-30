@@ -152,6 +152,9 @@ public partial class UserController(AppDbContext context, IConfiguration configu
   [Authorize(Policy = AuthorizationType.Authenticated)]
   public ActionResult<List<Channel>> GetPrivateChannels([FromRoute] int page)
   {
+
+    if (page < 1) page = 1;
+
     User user = _accessor.GetCurrentUser(HttpContext)!;
 
     int pageSize = configurationSection.GetValue<int>("ChannelCountPerRequest");
