@@ -91,7 +91,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
         verifier
     );
 
-    _loginStorage.addEntry(user.Id, localData);
+    _loginStorage.AddEntry(user.Id, localData);
 
     // Partial Token to ensure the safety of the protocol
     string jwt = _JWTBuilder.GenerateToken(_dbContext, user.Id, false).Token;
@@ -109,7 +109,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
     User? user = _accessor.GetCurrentUser(HttpContext);
     if (user == null) return Unauthorized("Your session is not saved");
 
-    SrpInfoStorage.Data? loginData = _loginStorage.getEntry(user.Id);
+    SrpInfoStorage.Data? loginData = _loginStorage.GetEntry(user.Id);
     if (loginData == null) return Unauthorized("The session has not been saved.");
 
     SrpServer server = new();
@@ -132,7 +132,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
     }
 
     // Clean the Data
-    _loginStorage.removeEntry(user.Id);
+    _loginStorage.RemoveEntry(user.Id);
 
     return Ok(new UserControllerRecords.SrpStep4Response(serverSession.Proof,
           TokenPair.FromJWTServiceResult(_JWTBuilder.GenerateToken(_dbContext, user.Id, true))));

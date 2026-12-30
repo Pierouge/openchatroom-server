@@ -11,7 +11,7 @@ public class SrpInfoStorageCleaner(ISrpInfoStorage srpInfoStorage) : BackgroundS
     {
       try
       {
-        await loginStorage.cleanDictionaryAsync(timespan);
+        await loginStorage.CleanDictionaryAsync(timespan);
       }
       catch (Exception) { }
     }

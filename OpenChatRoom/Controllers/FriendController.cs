@@ -15,7 +15,7 @@ public class FriendRequestController(AppDbContext context, UserAccessor accessor
 
   [HttpGet]
   [Produces("application/json")]
-  public ActionResult<JsonArray> GetFriendRequests()
+  public ActionResult<List<FriendRequest>> GetFriendRequests()
   {
     User? user = _accessor.GetCurrentUserWithFriends(HttpContext)!;
 

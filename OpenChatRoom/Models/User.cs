@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 public class User
 {
@@ -53,13 +54,13 @@ public class User
   public byte[] RowVersion { get; set; } = [];
 
   // Set foreign keys here
-  public List<Server> Servers { get; } = [];
-  public List<Server> OwnedServers { get; } = [];
-  public List<Message> Messages { get; } = [];
-  public List<Channel> PrivateChannels { get; } = [];
-  public List<FriendRequest> SentRequests { get; } = [];
-  public List<FriendRequest> ReceivedRequests { get; } = [];
-  public List<UserToken> UserTokens { get; } = [];
+  [JsonIgnore] public List<Server> Servers { get; } = [];
+  [JsonIgnore] public List<Server> OwnedServers { get; } = [];
+  [JsonIgnore] public List<Message> Messages { get; } = [];
+  [JsonIgnore] public List<Channel> PrivateChannels { get; } = [];
+  [JsonIgnore] public List<FriendRequest> SentRequests { get; } = [];
+  [JsonIgnore] public List<FriendRequest> ReceivedRequests { get; } = [];
+  [JsonIgnore] public List<UserToken> UserTokens { get; } = [];
 
   // Public info about User
   public record UserInfo(
@@ -68,6 +69,7 @@ public class User
       string VisibleName,
       bool IsAdmin);
 
+  // NOTE: ALWAYS use this instead of serializing users for online export
   public UserInfo GetInfo()
   {
     return new(Id, Username, VisibleName, IsAdmin);

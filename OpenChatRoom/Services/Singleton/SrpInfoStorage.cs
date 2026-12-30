@@ -2,16 +2,16 @@ using System.Collections.Concurrent;
 
 public interface ISrpInfoStorage
 {
-  public void addEntry(string key, SrpInfoStorage.Data entry);
-  public bool removeEntry(string key);
-  public Task cleanDictionaryAsync(TimeSpan delay);
-  public SrpInfoStorage.Data? getEntry(string key);
+  public void AddEntry(string key, SrpInfoStorage.Data entry);
+  public bool RemoveEntry(string key);
+  public Task CleanDictionaryAsync(TimeSpan delay);
+  public SrpInfoStorage.Data? GetEntry(string key);
 }
 public class SrpInfoStorage : ISrpInfoStorage
 {
   private readonly ConcurrentDictionary<string, TimedData> loginDict = [];
 
-  public void addEntry(string key, Data entry)
+  public void AddEntry(string key, Data entry)
   {
     // Add the time to the entry
     DateTime time = DateTime.UtcNow;
@@ -21,12 +21,12 @@ public class SrpInfoStorage : ISrpInfoStorage
     loginDict[key] = new TimedData(entry, encoded);
   }
 
-  public bool removeEntry(string key)
+  public bool RemoveEntry(string key)
   {
     return loginDict.TryRemove(key, out _);
   }
 
-  public async Task cleanDictionaryAsync(TimeSpan delay)
+  public async Task CleanDictionaryAsync(TimeSpan delay)
   {
     DateTime now = DateTime.UtcNow;
     foreach (KeyValuePair<string, TimedData> entry in loginDict)
@@ -44,7 +44,7 @@ public class SrpInfoStorage : ISrpInfoStorage
 
   }
 
-  public Data? getEntry(string key)
+  public Data? GetEntry(string key)
   {
     loginDict.TryGetValue(key, out TimedData? value);
     return value?.Data;
