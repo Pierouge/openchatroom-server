@@ -105,6 +105,9 @@ builder.Services.AddDataProtection()
 // Add Encryptor classes for different purposes
 builder.Services.AddSingleton<MessageEncryptor>();
 
+// Add the Hub Connection registry as a singleton
+builder.Services.AddSingleton<IHubConnectionRegistry, HubConnectionRegistry>();
+
 WebApplication app = builder.Build();
 
 // Force usage of HTTPS

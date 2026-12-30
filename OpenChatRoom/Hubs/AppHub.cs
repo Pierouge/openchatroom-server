@@ -1,14 +1,13 @@
-using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 [Authorize(AuthorizationType.Authenticated)]
-public class AppHub(UserAccessor userAccessor, AppDbContext dbContext) : Hub
+public class AppHub(UserAccessor userAccessor, AppDbContext dbContext, IHubConnectionRegistry connectionRegistry) : Hub
 {
   private readonly UserAccessor _accessor = userAccessor;
   private readonly AppDbContext _dbContext = dbContext;
-  private readonly ConcurrentDictionary<string, string> connectionUser = new();
+  private readonly IHubConnectionRegistry _connections = connectionRegistry;
 
   private User? GetCurrentUserOrAbort()
   {
@@ -33,7 +32,7 @@ public class AppHub(UserAccessor userAccessor, AppDbContext dbContext) : Hub
     if (user == null) return;
 
     // Link userId to ConnectionId
-    connectionUser.AddOrUpdate(Context.ConnectionId, user.Id, (key, oldValue) => user.Id);
+    _connections.Register(Context.ConnectionId, user.Id);
 
     // Add user to user group
     await Groups.AddToGroupAsync(Context.ConnectionId, $"user:{user.Id}");
@@ -55,7 +54,7 @@ public class AppHub(UserAccessor userAccessor, AppDbContext dbContext) : Hub
 
   public override async Task OnDisconnectedAsync(Exception? exception)
   {
-    connectionUser.TryRemove(Context.ConnectionId, out _);
+    _connections.Unregister(Context.ConnectionId);
 
     // TODO: Add User status methods here
 

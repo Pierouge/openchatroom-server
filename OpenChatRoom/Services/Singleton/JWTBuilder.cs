@@ -42,14 +42,16 @@ public class JWTBuilder : IJWTBuilder
     [
       new(JwtRegisteredClaimNames.Sub, userid),
       new(JwtRegisteredClaimNames.Jti, tokenId),
-      new(JwtRegisteredClaimNames.Iat, new DateTimeOffset(now).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
+      new(JwtRegisteredClaimNames.Iat, new DateTimeOffset(now).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64),
+      new("isRefreshToken", "false")
     ];
 
     List<Claim> refreshClaims =
     [
       new(JwtRegisteredClaimNames.Sub, userid),
       new(JwtRegisteredClaimNames.Jti, refreshTokenId),
-      new(JwtRegisteredClaimNames.Iat, new DateTimeOffset(now).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
+      new(JwtRegisteredClaimNames.Iat, new DateTimeOffset(now).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64),
+      new("isRefreshToken", "true")
     ];
 
     if (isAuthenticated)

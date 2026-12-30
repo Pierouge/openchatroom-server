@@ -52,6 +52,27 @@ public class JwtValidityHandler(UserAccessor accessor, AppDbContext dbContext) :
       return;
     }
 
+    // Ensure the token type is the correct one
+    string? isTypeRefreshString = context.User.FindFirst("isRefreshToken")?.Value;
+    if (string.IsNullOrWhiteSpace(isTypeRefreshString))
+    {
+      http?.Items["ErrorMessage"] = "Missing the isRefreshToken field in the JWT";
+      context.Fail();
+      return;
+    }
+    if (!bool.TryParse(isTypeRefreshString, out bool isTypeRefresh))
+    {
+      http?.Items["ErrorMessage"] = "Wrong isRefreshToken value: expected true/false";
+      context.Fail();
+      return;
+    }
+    if (isTypeRefresh ^ requirement.UseRefreshTokens)
+    {
+      http?.Items["ErrorMessage"] = "Wrong token type";
+      context.Fail();
+      return;
+    }
+
     // Ensure token is registered
     UserToken? userToken;
 
