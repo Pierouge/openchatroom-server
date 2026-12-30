@@ -1,6 +1,6 @@
 public class SrpInfoStorageCleaner(ISrpInfoStorage srpInfoStorage) : BackgroundService
 {
-  private readonly PeriodicTimer timer = new(TimeSpan.FromDays(1));
+  private readonly PeriodicTimer timer = new(TimeSpan.FromMinutes(5));
   private readonly ISrpInfoStorage loginStorage = srpInfoStorage;
 
   private readonly TimeSpan timespan = TimeSpan.FromMinutes(2);

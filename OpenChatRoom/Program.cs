@@ -1,3 +1,4 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -117,7 +118,7 @@ builder.Services.AddRateLimiter(options =>
   options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
       RateLimitPartition.GetTokenBucketLimiter(
           http.User.Identity?.IsAuthenticated == true
-              ? $"user:{http.User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value}"
+              ? $"user:{http.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value}"
               : $"ip:{http.Connection.RemoteIpAddress}",
           _ => new TokenBucketRateLimiterOptions
           {
@@ -127,14 +128,19 @@ builder.Services.AddRateLimiter(options =>
             TokensPerPeriod = 5       // steady-state: 5 req/s
           }));
 
-  // SRP specific limiter: only a maximum of 5 attempts per minute FOR EVERYONE
-  options.AddFixedWindowLimiter("srp", opt =>
-  {
-    opt.PermitLimit = 5;                       // 5 attempts...
-    opt.Window = TimeSpan.FromMinutes(1);      // ...per minute
-    opt.QueueLimit = 0;
-    opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-  });
+  // SRP specific limiter: only a maximum of 5 attempts per minute PER PERSON
+  options.AddPolicy("srp", http =>
+  RateLimitPartition.GetFixedWindowLimiter(
+      http.User.Identity?.IsAuthenticated == true
+          ? $"user:{http.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value}"
+          : $"ip:{http.Connection.RemoteIpAddress}",
+      _ => new FixedWindowRateLimiterOptions
+      {
+        PermitLimit = 5,
+        Window = TimeSpan.FromMinutes(1),
+        QueueLimit = 0,
+        AutoReplenishment = true
+      }));
 
   options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 });
@@ -153,6 +159,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapHub<AppHub>("hub/app");
+
+app.UseRateLimiter();
 
 app.MapControllers();
 app.Run();

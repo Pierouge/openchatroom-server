@@ -32,11 +32,13 @@ public class CheckController(IJWTBuilder JWTBuilder, UserAccessor accessor, AppD
     User user = _accessor.GetCurrentUser()!;
 
     string jti = HttpContext.User.FindFirst(JwtRegisteredClaimNames.Jti)!.Value!;
-    UserToken userToken = _dbContext.UserTokens.FirstOrDefault(t => t.RefreshId == jti)!;
+    UserToken? userToken = _dbContext.UserTokens.FirstOrDefault(t => t.RefreshId == jti);
 
-    _dbContext.UserTokens.Remove(userToken);
-
-    _dbContext.SaveChanges();
+    if (userToken != null)
+    {
+      _dbContext.UserTokens.Remove(userToken);
+      _dbContext.SaveChanges();
+    }
 
     return Ok(TokenPair.FromJWTServiceResult(_JWTBuilder.GenerateToken(_dbContext, user.Id, true)));
   }

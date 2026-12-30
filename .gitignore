@@ -23,6 +23,7 @@
 *.key
 *.crt
 *.pfx
+*.env
 
 README.Docker.md
 .fake

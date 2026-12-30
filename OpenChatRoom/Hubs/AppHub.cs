@@ -77,10 +77,10 @@ public class AppHub(UserAccessor userAccessor, AppDbContext dbContext, IHubConne
     bool isMember = await _dbContext.Channels.AnyAsync(c => c.Id == memberStatusChange.Id && c.Members.Any(m => m.Id == user.Id));
     if (!isMember && memberStatusChange.ChangeType == AppHubRecords.ChangeType.JOINED) throw new HubException(AppHubRecords.Errors.NotChannelMember);
 
+    await UpdateChannelMembership(memberStatusChange.Id, memberStatusChange.ChangeType);
+
     await Clients.Group($"channel:{memberStatusChange.Id}").SendAsync(AppHubRecords.ClientMethods.ChannelMemberChanged,
         new AppHubRecords.MemberStatusChange(user.Id, memberStatusChange.ChangeType));
-
-    await UpdateChannelMembership(memberStatusChange.Id, memberStatusChange.ChangeType);
   }
 
   public async Task ChangeServerMemberStatus(AppHubRecords.MemberStatusChange memberStatusChange)
@@ -95,6 +95,9 @@ public class AppHub(UserAccessor userAccessor, AppDbContext dbContext, IHubConne
       await Groups.AddToGroupAsync(Context.ConnectionId, $"server:{memberStatusChange.Id}");
     else
       await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"server:{memberStatusChange.Id}");
+
+    await Clients.Group($"server:{memberStatusChange.Id}").SendAsync(AppHubRecords.ClientMethods.ServerMemberChanged,
+        new AppHubRecords.MemberStatusChange(user.Id, memberStatusChange.ChangeType));
 
     List<Channel> channels = [.. _dbContext.Channels.Where(c => c.ServerId == memberStatusChange.Id
           && c.Members.Any(m => m.Id == user.Id))];

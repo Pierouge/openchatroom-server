@@ -235,7 +235,10 @@ public partial class UserController(AppDbContext context, IConfiguration configu
   public ActionResult TerminateSession()
   {
     string jti = HttpContext.User.FindFirst(JwtRegisteredClaimNames.Jti)!.Value!;
-    UserToken userToken = _dbContext.UserTokens.FirstOrDefault(t => t.Id == jti)!;
+    UserToken? userToken = _dbContext.UserTokens.FirstOrDefault(t => t.Id == jti);
+
+    if (userToken == null)
+      return NotFound("Could not find session token");
 
     _dbContext.UserTokens.Remove(userToken);
     _dbContext.SaveChanges();

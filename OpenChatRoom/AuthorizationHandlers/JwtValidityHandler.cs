@@ -110,8 +110,7 @@ public class JwtValidityHandler(UserAccessor accessor, AppDbContext dbContext) :
     if (string.IsNullOrWhiteSpace(userId))
       return null;
 
-    User? user = _dbContext.Users.Include(u => u.SentRequests)
-    .Include(u => u.ReceivedRequests).FirstOrDefault(u => u.Id == userId);
+    User? user = _dbContext.Users.FirstOrDefault(u => u.Id == userId);
 
     _accessor.SetCurrentUser(user);
 
