@@ -17,7 +17,7 @@ public class User
   [Required]
   [StringLength(32)]
   [Column("id")]
-  public string Id { get; set; } = IdGenerator.generateId();
+  public string Id { get; set; } = IdGenerator.GenerateId();
 
   [Required]
   [StringLength(32)]

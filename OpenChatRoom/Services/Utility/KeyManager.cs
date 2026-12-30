@@ -5,7 +5,7 @@ using Microsoft.IdentityModel.Tokens;
  * The KeyManager class forces the generation of a key in the selected file path if no acceptable key is found in said file
  */
 
-public class KeyManager
+public static class KeyManager
 {
   public static SymmetricSecurityKey GetOrGenKey(string path)
   {

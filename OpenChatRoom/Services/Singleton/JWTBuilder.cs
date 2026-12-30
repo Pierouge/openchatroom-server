@@ -35,8 +35,8 @@ public class JWTBuilder : IJWTBuilder
   {
     DateTime now = DateTime.UtcNow;
 
-    string tokenId = IdGenerator.generateId();
-    string refreshTokenId = IdGenerator.generateId();
+    string tokenId = IdGenerator.GenerateId();
+    string refreshTokenId = IdGenerator.GenerateId();
 
     List<Claim> claims =
     [

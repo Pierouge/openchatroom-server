@@ -1,13 +1,13 @@
 using System.Collections.Concurrent;
 
-public interface ILoginStorage
+public interface ISrpInfoStorage
 {
-  public void addEntry(string key, LoginStorage.Data entry);
+  public void addEntry(string key, SrpInfoStorage.Data entry);
   public bool removeEntry(string key);
   public Task cleanDictionaryAsync(TimeSpan delay);
-  public LoginStorage.Data? getEntry(string key);
+  public SrpInfoStorage.Data? getEntry(string key);
 }
-public class LoginStorage : ILoginStorage
+public class SrpInfoStorage : ISrpInfoStorage
 {
   private readonly ConcurrentDictionary<string, TimedData> loginDict = [];
 

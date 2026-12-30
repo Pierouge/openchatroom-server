@@ -7,7 +7,7 @@ using SecureRemotePassword;
 
 [ApiController]
 [Route("user")]
-public partial class UserController(AppDbContext context, IConfiguration configuration, IJWTBuilder JWTBuilder, ILoginStorage loginStorage, UserAccessor accessor)
+public partial class UserController(AppDbContext context, IConfiguration configuration, IJWTBuilder JWTBuilder, ISrpInfoStorage loginStorage, UserAccessor accessor)
     : ControllerBase
 {
   private readonly AppDbContext _dbContext = context;
@@ -15,7 +15,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
       "UserConfig"
   );
   private readonly IJWTBuilder _JWTBuilder = JWTBuilder;
-  private readonly ILoginStorage _loginStorage = loginStorage;
+  private readonly ISrpInfoStorage _loginStorage = loginStorage;
   private readonly UserAccessor _accessor = accessor;
 
   [HttpPost("create")]
@@ -80,7 +80,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
 
     // Stores the server private Ephemeral and the client public ephemeral in the loginStorage 
 
-    LoginStorage.Data localData = new(
+    SrpInfoStorage.Data localData = new(
         serverEphemeral.Secret,
         requestBody.ClientEphemeralPublic,
         salt,
@@ -105,7 +105,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
     User? user = _accessor.GetCurrentUser(HttpContext);
     if (user == null) return Unauthorized("Your session is not saved");
 
-    LoginStorage.Data? loginData = _loginStorage.getEntry(user.Id);
+    SrpInfoStorage.Data? loginData = _loginStorage.getEntry(user.Id);
     if (loginData == null) return Unauthorized("The session has not been saved.");
 
     SrpServer server = new();

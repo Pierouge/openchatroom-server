@@ -92,8 +92,8 @@ builder.Services.AddAuthorizationBuilder()
     });
 
 // Add the LoginStorage Service as a singleton
-builder.Services.AddSingleton<ILoginStorage, LoginStorage>();
-builder.Services.AddHostedService<LoginStorageCleaner>();
+builder.Services.AddSingleton<ISrpInfoStorage, SrpInfoStorage>();
+builder.Services.AddHostedService<SrpInfoStorageCleaner>();
 
 builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, CustomAuthorizationResultHandler>();
 
