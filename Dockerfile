@@ -48,6 +48,13 @@ WORKDIR /app
 # Copy everything needed to run the app from the "build" stage.
 COPY --from=build /app .
 
+# Create secret dirs and hand them to the unprivileged app user.
+# Named volumes seeded from these dirs inherit the ownership on first mount.
+RUN mkdir -p /app/key /app/keyring \
+    && chown "$APP_UID:$APP_UID" /app/key /app/keyring
+
+USER $APP_UID
+
 # Switch to a non-privileged user (defined in the base image) that the app will run under.
 # See https://docs.docker.com/go/dockerfile-user-best-practices/
 # and https://github.com/dotnet/dotnet-docker/discussions/4764

@@ -145,6 +145,7 @@ builder.Services.AddRateLimiter(options =>
   options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 });
 
+builder.Services.AddSignalR();
 
 WebApplication app = builder.Build();
 
@@ -157,10 +158,9 @@ app.UseCors("AllowWasmApp");
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapHub<AppHub>("hub/app");
-
-app.UseRateLimiter();
 
 app.MapControllers();
 app.Run();
