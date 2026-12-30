@@ -19,7 +19,7 @@ public class AppHub(UserAccessor userAccessor, AppDbContext dbContext, IHubConne
     }
 
     // NOTE: User CAN be null if it was removed from the server earlier
-    User? user = _accessor.GetCurrentUser(http);
+    User? user = _accessor.GetCurrentUser();
     if (user == null)
       Context.Abort();
 

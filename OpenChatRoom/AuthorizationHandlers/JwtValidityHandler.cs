@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.EntityFrameworkCore;
 
 public sealed class JwtValidityRequirement(bool useRefreshTokens) : IAuthorizationRequirement
 {
@@ -26,7 +27,7 @@ public class JwtValidityHandler(UserAccessor accessor, AppDbContext dbContext) :
     }
 
     // Get user manually, as UserAccessor relies on dependencies not yet built at that point
-    User? user = _accessor.GetCurrentUser(context);
+    User? user = GetCurrentUser(context);
     if (user == null)
     {
       http?.Items["ErrorMessage"] = "User not found";
@@ -101,4 +102,19 @@ public class JwtValidityHandler(UserAccessor accessor, AppDbContext dbContext) :
     return null;
   }
 
+  private User? GetCurrentUser(AuthorizationHandlerContext context)
+  {
+    string? userId = context.User
+        .FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+
+    if (string.IsNullOrWhiteSpace(userId))
+      return null;
+
+    User? user = _dbContext.Users.Include(u => u.SentRequests)
+    .Include(u => u.ReceivedRequests).FirstOrDefault(u => u.Id == userId);
+
+    _accessor.SetCurrentUser(user);
+
+    return user;
+  }
 }

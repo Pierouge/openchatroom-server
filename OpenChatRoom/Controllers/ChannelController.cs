@@ -28,7 +28,7 @@ public class ChannelController(AppDbContext context, IConfiguration configuratio
       return NotFound("Such channel was not found");
 
     // Then check if the user has access to such channel
-    User user = _accessor.GetCurrentUser(HttpContext)!;
+    User user = _accessor.GetCurrentUser()!;
 
     List<User.UserInfo> users = ChannelManager.FindChannelMembers(channel);
 

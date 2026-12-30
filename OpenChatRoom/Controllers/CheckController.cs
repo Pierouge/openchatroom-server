@@ -29,7 +29,7 @@ public class CheckController(IJWTBuilder JWTBuilder, UserAccessor accessor, AppD
   [Authorize(Policy = AuthorizationType.RefreshTokens)]
   public ActionResult<TokenPair> RefreshToken()
   {
-    User user = _accessor.GetCurrentUser(HttpContext)!;
+    User user = _accessor.GetCurrentUser()!;
 
     string jti = HttpContext.User.FindFirst(JwtRegisteredClaimNames.Jti)!.Value!;
     UserToken userToken = _dbContext.UserTokens.FirstOrDefault(t => t.RefreshId == jti)!;

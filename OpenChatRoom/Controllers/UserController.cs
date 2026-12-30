@@ -102,7 +102,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
     if (string.IsNullOrWhiteSpace(clientSessionProof))
       return BadRequest("Error: expected a client session proof");
 
-    User? user = _accessor.GetCurrentUser(HttpContext);
+    User? user = _accessor.GetCurrentUser();
     if (user == null) return Unauthorized("Your session is not saved");
 
     SrpInfoStorage.Data? loginData = _loginStorage.getEntry(user.Id);
@@ -155,7 +155,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
 
     if (page < 1) page = 1;
 
-    User user = _accessor.GetCurrentUser(HttpContext)!;
+    User user = _accessor.GetCurrentUser()!;
 
     int pageSize = configurationSection.GetValue<int>("ChannelCountPerRequest");
 
@@ -175,7 +175,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
   [Authorize(Policy = AuthorizationType.Authenticated)]
   public ActionResult<List<Server>> GetChannels()
   {
-    User user = _accessor.GetCurrentUser(HttpContext)!;
+    User user = _accessor.GetCurrentUser()!;
 
     List<Server> servers = [
       .. _dbContext.Servers.Where(s => s.Members.Any(m => m.Id == user.Id))
@@ -188,7 +188,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
   [Authorize(Policy = AuthorizationType.Authenticated)]
   public ActionResult EditProfile([FromBody] UserControllerRecords.CreateUserRequest userRequest)
   {
-    User sessionUser = _accessor.GetCurrentUser(HttpContext)!;
+    User sessionUser = _accessor.GetCurrentUser()!;
 
     try
     {
@@ -236,7 +236,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
   [Authorize(Policy = AuthorizationType.Authenticated)]
   public ActionResult NukeSessions()
   {
-    User user = _accessor.GetCurrentUser(HttpContext)!;
+    User user = _accessor.GetCurrentUser()!;
 
     List<UserToken> userTokens = [.. _dbContext.UserTokens.Where(t => t.UserId == user.Id)];
 
@@ -250,7 +250,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
   [Authorize(Policy = AuthorizationType.Authenticated)]
   public ActionResult RemoveUser()
   {
-    User user = _accessor.GetCurrentUser(HttpContext)!;
+    User user = _accessor.GetCurrentUser()!;
 
     _dbContext.Users.Remove(user);
     _dbContext.SaveChanges();
