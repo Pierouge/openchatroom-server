@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using SecureRemotePassword;
 
@@ -68,6 +69,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
 
   [HttpPost("srp/1")]
   [AllowAnonymous]
+  [EnableRateLimiting("srp")]
   public ActionResult<UserControllerRecords.SrpStep2Response> GetSRPInfo([FromBody] UserControllerRecords.SrpStep1Request requestBody) // Phase 2 of SRP Handshake
   {
 
@@ -101,6 +103,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
 
   [HttpPost("srp/2")]
   [Authorize]
+  [EnableRateLimiting("srp")]
   public ActionResult<UserControllerRecords.SrpStep4Response> SendSRPM2([FromBody] string clientSessionProof) // Phase 4 of SRP
   {
     if (string.IsNullOrWhiteSpace(clientSessionProof))

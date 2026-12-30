@@ -1,6 +1,8 @@
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -107,6 +109,36 @@ builder.Services.AddSingleton<MessageEncryptor>();
 
 // Add the Hub Connection registry as a singleton
 builder.Services.AddSingleton<IHubConnectionRegistry, HubConnectionRegistry>();
+
+// Rate limiter: The global is a bucket limiter of a max capacity of 20 tokens with a replenish rate of 5 tokens/s => PER PERSON
+builder.Services.AddRateLimiter(options =>
+{
+  // Global default for every endpoint
+  options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
+      RateLimitPartition.GetTokenBucketLimiter(
+          http.User.Identity?.IsAuthenticated == true
+              ? $"user:{http.User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value}"
+              : $"ip:{http.Connection.RemoteIpAddress}",
+          _ => new TokenBucketRateLimiterOptions
+          {
+            TokenLimit = 20,          // burst capacity
+            QueueLimit = 0,
+            ReplenishmentPeriod = TimeSpan.FromSeconds(1),
+            TokensPerPeriod = 5       // steady-state: 5 req/s
+          }));
+
+  // SRP specific limiter: only a maximum of 5 attempts per minute FOR EVERYONE
+  options.AddFixedWindowLimiter("srp", opt =>
+  {
+    opt.PermitLimit = 5;                       // 5 attempts...
+    opt.Window = TimeSpan.FromMinutes(1);      // ...per minute
+    opt.QueueLimit = 0;
+    opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+  });
+
+  options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+});
+
 
 WebApplication app = builder.Build();
 
