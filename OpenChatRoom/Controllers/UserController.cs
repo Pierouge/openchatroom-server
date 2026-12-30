@@ -102,7 +102,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
     if (string.IsNullOrWhiteSpace(clientSessionProof))
       return BadRequest("Error: expected a client session proof");
 
-    User? user = _accessor.GetCurrentUser();
+    User? user = _accessor.GetCurrentUser(HttpContext);
     if (user == null) return Unauthorized("Your session is not saved");
 
     SrpInfoStorage.Data? loginData = _loginStorage.getEntry(user.Id);

@@ -17,7 +17,7 @@ public class FriendRequestController(AppDbContext context, UserAccessor accessor
   [Produces("application/json")]
   public ActionResult<JsonArray> GetFriendRequests()
   {
-    User? user = _accessor.GetCurrentUser()!;
+    User? user = _accessor.GetCurrentUserWithFriends(HttpContext)!;
 
     List<FriendRequest> friendRequests = [];
     friendRequests.AddRange(user.SentRequests);
@@ -30,7 +30,7 @@ public class FriendRequestController(AppDbContext context, UserAccessor accessor
   [Consumes("text/plain")]
   public ActionResult SendFriendRequest(string receiverId)
   {
-    User? author = _accessor.GetCurrentUser()!;
+    User? author = _accessor.GetCurrentUserWithFriends(HttpContext)!;
 
     User? receiver = _context.Users.Where(u => u.Id == receiverId).FirstOrDefault();
     if (receiver == null) return NotFound("Could not find such user");
@@ -50,7 +50,7 @@ public class FriendRequestController(AppDbContext context, UserAccessor accessor
   [Consumes("text/plain")]
   public ActionResult AcceptFriendRequest([FromRoute] string authorId)
   {
-    User? user = _accessor.GetCurrentUser()!;
+    User? user = _accessor.GetCurrentUserWithFriends(HttpContext)!;
 
     FriendRequest? friendRequest = user.ReceivedRequests.Find(f => f.AuthorId == authorId);
 
@@ -79,7 +79,7 @@ public class FriendRequestController(AppDbContext context, UserAccessor accessor
   [Consumes("text/plain")]
   public ActionResult RemoveFriendRequest([FromRoute] string friendId)
   {
-    User? user = _accessor.GetCurrentUser()!;
+    User? user = _accessor.GetCurrentUserWithFriends(HttpContext)!;
 
     FriendRequest? friendRequest = user.SentRequests.Find(f => f.ReceiverId == friendId);
     friendRequest ??= user.ReceivedRequests.Find(f => f.AuthorId == friendId);

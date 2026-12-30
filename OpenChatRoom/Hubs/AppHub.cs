@@ -92,16 +92,16 @@ public class AppHub(UserAccessor userAccessor, AppDbContext dbContext, IHubConne
     if (!isMember && memberStatusChange.ChangeType == AppHubRecords.ChangeType.JOINED) throw new HubException(AppHubRecords.Errors.NotServerMember);
 
     if (memberStatusChange.ChangeType == AppHubRecords.ChangeType.JOINED)
-      await Groups.AddToGroupAsync(Context.ConnectionId, $"channel:{memberStatusChange.Id}");
+      await Groups.AddToGroupAsync(Context.ConnectionId, $"server:{memberStatusChange.Id}");
     else
-      await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"channel:{memberStatusChange.Id}");
+      await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"server:{memberStatusChange.Id}");
 
     List<Channel> channels = [.. _dbContext.Channels.Where(c => c.ServerId == memberStatusChange.Id
           && c.Members.Any(m => m.Id == user.Id))];
 
     foreach (Channel channel in channels)
     {
-      await UpdateChannelMembership(memberStatusChange.Id, memberStatusChange.ChangeType);
+      await UpdateChannelMembership(channel.Id, memberStatusChange.ChangeType);
     }
   }
 }
