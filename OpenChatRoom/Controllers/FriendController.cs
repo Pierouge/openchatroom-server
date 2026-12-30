@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
@@ -28,27 +27,38 @@ public class FriendRequestController(AppDbContext context, UserAccessor accessor
 
   [HttpPost("send")]
   [Consumes("text/plain")]
-  public ActionResult SendFriendRequest(string receiverId)
+  public async Task<ActionResult> SendFriendRequest(string receiverId)
   {
     User? author = _accessor.GetCurrentUserWithFriends(HttpContext)!;
 
     User? receiver = _context.Users.Where(u => u.Id == receiverId).FirstOrDefault();
     if (receiver == null) return NotFound("Could not find such user");
 
+    if (author == receiver)
+      return BadRequest("Cannot send a request to yourself");
+
+    if (author.SentRequests.Any(f => f.Receiver == receiver))
+      return Conflict("Request has already been sent");
+
+    if (author.ReceivedRequests.Any(f => f.Author == receiver))
+    {
+      return await AcceptFriendRequest(receiverId);
+    }
+
     FriendRequest friendRequest = new(author, receiver);
     _context.FriendRequests.Add(friendRequest);
     _context.SaveChanges();
 
     // Inform connected clients of the new request
-    _hubContext.Clients.Group($"user:{author.Id}").SendAsync(AppHubRecords.ClientMethods.FriendStatusChanged, friendRequest);
-    _hubContext.Clients.Group($"user:{receiver.Id}").SendAsync(AppHubRecords.ClientMethods.FriendStatusChanged, friendRequest);
+    await _hubContext.Clients.Group($"user:{author.Id}").SendAsync(AppHubRecords.ClientMethods.FriendStatusChanged, friendRequest);
+    await _hubContext.Clients.Group($"user:{receiver.Id}").SendAsync(AppHubRecords.ClientMethods.FriendStatusChanged, friendRequest);
 
     return Ok();
   }
 
   [HttpPatch("{authorId}")]
   [Consumes("text/plain")]
-  public ActionResult AcceptFriendRequest([FromRoute] string authorId)
+  public async Task<ActionResult> AcceptFriendRequest([FromRoute] string authorId)
   {
     User? user = _accessor.GetCurrentUserWithFriends(HttpContext)!;
 
@@ -64,8 +74,8 @@ public class FriendRequestController(AppDbContext context, UserAccessor accessor
       _context.SaveChanges();
 
       // Inform connected clients of the new request
-      _hubContext.Clients.Group($"user:{friendRequest.AuthorId}").SendAsync(AppHubRecords.ClientMethods.FriendStatusChanged, friendRequest);
-      _hubContext.Clients.Group($"user:{friendRequest.ReceiverId}").SendAsync(AppHubRecords.ClientMethods.FriendStatusChanged, friendRequest);
+      await _hubContext.Clients.Group($"user:{friendRequest.AuthorId}").SendAsync(AppHubRecords.ClientMethods.FriendStatusChanged, friendRequest);
+      await _hubContext.Clients.Group($"user:{friendRequest.ReceiverId}").SendAsync(AppHubRecords.ClientMethods.FriendStatusChanged, friendRequest);
 
       return Ok();
     }
@@ -77,7 +87,7 @@ public class FriendRequestController(AppDbContext context, UserAccessor accessor
 
   [HttpDelete("{friendId}")]
   [Consumes("text/plain")]
-  public ActionResult RemoveFriendRequest([FromRoute] string friendId)
+  public async Task<ActionResult> RemoveFriendRequest([FromRoute] string friendId)
   {
     User? user = _accessor.GetCurrentUserWithFriends(HttpContext)!;
 
@@ -89,8 +99,8 @@ public class FriendRequestController(AppDbContext context, UserAccessor accessor
     _context.SaveChanges();
 
     // Inform connected clients of the end of the friendship
-    _hubContext.Clients.Group($"user:{friendRequest.AuthorId}").SendAsync(AppHubRecords.ClientMethods.FriendRemoved, friendRequest.ReceiverId);
-    _hubContext.Clients.Group($"user:{friendRequest.ReceiverId}").SendAsync(AppHubRecords.ClientMethods.FriendRemoved, friendRequest.AuthorId);
+    await _hubContext.Clients.Group($"user:{friendRequest.AuthorId}").SendAsync(AppHubRecords.ClientMethods.FriendRemoved, friendRequest.ReceiverId);
+    await _hubContext.Clients.Group($"user:{friendRequest.ReceiverId}").SendAsync(AppHubRecords.ClientMethods.FriendRemoved, friendRequest.AuthorId);
 
     return Ok();
   }

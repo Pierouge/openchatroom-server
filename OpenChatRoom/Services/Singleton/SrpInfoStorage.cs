@@ -39,7 +39,7 @@ public class SrpInfoStorage : ISrpInfoStorage
       long decodedTicks = BitConverter.ToInt64(timeBytes, 0);
       DateTime time = new(decodedTicks, DateTimeKind.Utc);
 
-      if (time > now || (now - time) > delay) loginDict.TryRemove(entryKey, out _);
+      if ((now - time) > delay) loginDict.TryRemove(entryKey, out _);
     }
 
   }

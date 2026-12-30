@@ -41,7 +41,7 @@ public partial class UserController(AppDbContext context, IConfiguration configu
 
       (string jwt, string? refreshJwt) = _JWTBuilder.GenerateToken(_dbContext, user.Id, true);
 
-      return Created($"info/{user.Username}", new UserControllerRecords.CreateResult(
+      return Created($"user/info/{user.Username}", new UserControllerRecords.CreateResult(
         user.GetInfo(),
         new TokenPair(jwt, refreshJwt!)
       ));
